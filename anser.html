@@ -493,6 +493,14 @@
           </div>
           <div class="answer-body">
             <section class="subanswer">
+              <h4>ポイント</h4>
+              <ul>
+                <li><code>id</code>、<code>name</code>、<code>score</code> は同じ添字で1人分の情報を表します。</li>
+                <li>4人分なので、<code>for (i = 0; i &lt; 4; i++)</code> で処理します。</li>
+                <li><code>%d</code>、<code>%s</code>、<code>%d</code> の順に、番号・名前・点数を表示します。</li>
+              </ul>
+            </section>
+            <section class="subanswer">
               <pre><code>void show_scores(int id[4], char name[4][20], int score[4])
 {
     int i;
@@ -520,6 +528,16 @@
             <div class="score-box"><strong>20</strong>点</div>
           </div>
           <div class="answer-body">
+            <section class="subanswer">
+              <h4>ポイント</h4>
+              <ul>
+                <li><code>found = -1</code> は「まだ見つかっていない」という意味です。</li>
+                <li><code>id[i] == input_id</code> で、入力された学生番号と配列の番号を比較します。</li>
+                <li>一致したら <code>score[i] = new_score</code> で点数を更新します。</li>
+                <li><code>found = i</code> としておくと、あとで変更した学生の名前を表示できます。</li>
+                <li>最後に <code>found</code> が <code>-1</code> のままなら、学生番号が存在しなかったと判断します。</li>
+              </ul>
+            </section>
             <section class="subanswer">
               <pre><code>found = -1;
 
@@ -558,6 +576,15 @@ else
           </div>
           <div class="answer-body">
             <section class="subanswer">
+              <h4>ポイント</h4>
+              <ul>
+                <li>条件は高い点数から順番に書きます。</li>
+                <li>最初に <code>score &gt;= 60</code> を書くと、80点や90点もそこで判定されてしまいます。</li>
+                <li><code>else if</code> を使うと、上の条件に当てはまらなかった場合だけ次を調べます。</li>
+                <li>最後の <code>else</code> は、60点未満の場合です。</li>
+              </ul>
+            </section>
+            <section class="subanswer">
               <pre><code>void show_grade(int score)
 {
     if (score &gt;= 90)
@@ -595,6 +622,16 @@ else
           </div>
           <div class="answer-body">
             <section class="subanswer">
+              <h4>ポイント</h4>
+              <ul>
+                <li><code>sum</code> は合計点を入れる変数です。最初は <code>0</code> にします。</li>
+                <li><code>max</code> は最高点を入れる変数です。最初は <code>score[0]</code> にしておくと比較しやすいです。</li>
+                <li><code>sum += score[i]</code> で、4人分の点数を合計します。</li>
+                <li><code>score[i] &gt; max</code> のときだけ、最高点を更新します。</li>
+                <li>平均点は <code>sum / 4.0</code> として、小数の計算にします。</li>
+              </ul>
+            </section>
+            <section class="subanswer">
               <pre><code>void show_result(int score[4])
 {
     int i;
@@ -631,6 +668,16 @@ else
             <div class="score-box"><strong>20</strong>点</div>
           </div>
           <div class="answer-body">
+            <section class="subanswer">
+              <h4>ポイント</h4>
+              <ul>
+                <li>先に関数プロトタイプを書いておくと、<code>main</code> の後ろに関数定義を書けます。</li>
+                <li>最初に現在の点数を表示し、その後で学生番号と新しい点数を入力します。</li>
+                <li>点数変更後にもう一度 <code>show_scores</code> を呼ぶと、変更後の一覧を確認できます。</li>
+                <li><code>found != -1</code> のときだけ、変更した学生の評価を表示します。</li>
+                <li>最後に <code>show_result(score)</code> で、平均点と最高点を表示します。</li>
+              </ul>
+            </section>
             <section class="subanswer">
               <pre><code>#include &lt;stdio.h&gt;
 

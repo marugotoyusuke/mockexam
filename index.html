@@ -1,0 +1,1263 @@
+<!doctype html>
+<html lang="ja">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>前期期末試験 模擬問題（Webエディタ版プロトタイプ）</title>
+  <meta name="description" content="基礎プログラミング前期期末試験の模擬問題。成績管理シミュレーターを段階ごとの小問で完成させます。ブラウザ上でコードの記述、簡易動作テスト、解答ファイルのダウンロード提出が可能です。">
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f7f7f4;
+      --paper: #ffffff;
+      --ink: #080808;
+      --muted: #686862;
+      --line: #111111;
+      --soft-line: #d8d8d2;
+      --reverse: #ffffff;
+      --shadow: 10px 10px 0 #080808;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background:
+        linear-gradient(90deg, rgba(0, 0, 0, 0.04) 1px, transparent 1px),
+        linear-gradient(rgba(0, 0, 0, 0.035) 1px, transparent 1px),
+        var(--bg);
+      background-size: 48px 48px;
+      color: var(--ink);
+      font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+      line-height: 1.75;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    code {
+      padding: 0.12em 0.35em;
+      border: 1px solid var(--line);
+      background: var(--paper);
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      font-size: 0.92em;
+    }
+
+    pre {
+      overflow-x: auto;
+      margin: 14px 0 0;
+      padding: 18px;
+      border: 2px solid var(--line);
+      background: #111111;
+      color: var(--reverse);
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      font-size: 14px;
+      line-height: 1.55;
+      white-space: pre;
+      tab-size: 4;
+    }
+
+    pre code {
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font-size: inherit;
+    }
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      min-height: 76px;
+      border-bottom: 2px solid var(--line);
+      background: rgba(247, 247, 244, 0.94);
+      backdrop-filter: blur(12px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 24px;
+      border-right: 2px solid var(--line);
+      text-decoration: none;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .brand-mark {
+      position: relative;
+      width: 34px;
+      height: 34px;
+      border: 2px solid var(--line);
+      background: var(--ink);
+      flex: 0 0 auto;
+    }
+
+    .brand-mark::before,
+    .brand-mark::after {
+      content: "";
+      position: absolute;
+      background: var(--reverse);
+    }
+
+    .brand-mark::before {
+      left: 14px;
+      top: 5px;
+      width: 2px;
+      height: 20px;
+    }
+
+    .brand-mark::after {
+      left: 5px;
+      top: 14px;
+      width: 20px;
+      height: 2px;
+    }
+
+    .top-nav {
+      display: flex;
+    }
+
+    .top-nav a {
+      display: grid;
+      place-items: center;
+      min-width: 108px;
+      padding: 0 18px;
+      border-left: 2px solid var(--line);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .top-nav a:hover {
+      background: var(--ink);
+      color: var(--reverse);
+    }
+
+    main {
+      width: min(1440px, 100%);
+      margin: 0 auto;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 3fr) minmax(320px, 2fr);
+      min-height: calc(100vh - 76px);
+      border-bottom: 2px solid var(--line);
+    }
+
+    .hero-copy {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: clamp(40px, 5vw, 72px);
+    }
+
+    .eyebrow,
+    .section-heading p,
+    .panel-label {
+      margin: 0 0 12px;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    p {
+      margin-top: 0;
+    }
+
+    h1 {
+      margin-bottom: 30px;
+      font-size: clamp(48px, 6.5vw, 92px);
+      font-weight: 950;
+      line-height: 1.02;
+      letter-spacing: 0;
+      word-break: keep-all;
+    }
+
+    .lead {
+      max-width: 820px;
+      margin: 0;
+      font-size: clamp(16px, 1.7vw, 21px);
+      font-weight: 700;
+      line-height: 1.85;
+    }
+
+    .hero-panel {
+      display: grid;
+      align-content: center;
+      justify-items: center;
+      border-left: 2px solid var(--line);
+      background: var(--ink);
+      color: var(--reverse);
+      text-align: center;
+    }
+
+    .hero-panel span {
+      font-size: 14px;
+      font-weight: 900;
+    }
+
+    .hero-panel strong {
+      font-size: clamp(108px, 18vw, 260px);
+      font-weight: 950;
+      line-height: 0.82;
+    }
+
+    .hero-panel small {
+      font-size: 18px;
+      font-weight: 900;
+    }
+
+    .section {
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 32px;
+      padding: 56px 40px;
+      border-bottom: 2px solid var(--line);
+    }
+
+    .section-heading h2 {
+      margin: 0;
+      font-size: clamp(28px, 3vw, 44px);
+      font-weight: 950;
+      line-height: 1.15;
+      word-break: keep-all;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      margin: 0;
+      padding: 0;
+      border-top: 2px solid var(--line);
+      border-left: 2px solid var(--line);
+      list-style: none;
+    }
+
+    .stats-grid li {
+      min-height: 150px;
+      padding: 18px;
+      border-right: 2px solid var(--line);
+      border-bottom: 2px solid var(--line);
+      background: var(--paper);
+    }
+
+    .stats-grid span,
+    .stats-grid strong,
+    .stats-grid small {
+      display: block;
+    }
+
+    .stats-grid span {
+      font-weight: 900;
+    }
+
+    .stats-grid strong {
+      margin: 6px 0;
+      font-size: 54px;
+      line-height: 1;
+    }
+
+    .stats-grid small {
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .steps {
+      display: grid;
+      gap: 12px;
+      margin: 0;
+      padding: 0;
+      counter-reset: steps;
+      list-style: none;
+    }
+
+    .steps li {
+      counter-increment: steps;
+      padding: 18px 20px;
+      border: 2px solid var(--line);
+      background: var(--paper);
+      font-weight: 700;
+    }
+
+    .steps li::before {
+      content: counter(steps, decimal-leading-zero);
+      display: inline-block;
+      min-width: 42px;
+      margin-right: 14px;
+      font-weight: 950;
+    }
+
+    .exam-card {
+      border: 2px solid var(--line);
+      background: var(--paper);
+    }
+
+    .exam-head {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 18px;
+      align-items: start;
+      padding: 20px;
+      border-bottom: 2px solid var(--line);
+    }
+
+    .problem-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+      font-size: 12px;
+      font-weight: 950;
+    }
+
+    .problem-number {
+      padding: 2px 8px;
+      background: var(--ink);
+      color: var(--reverse);
+    }
+
+    .problem-group {
+      padding: 2px 8px;
+      border: 1px solid var(--line);
+    }
+
+    .exam-card h3 {
+      margin-bottom: 10px;
+      font-size: clamp(24px, 2.4vw, 34px);
+      font-weight: 950;
+      line-height: 1.25;
+      word-break: keep-all;
+    }
+
+    .score-box {
+      min-width: 100px;
+      padding: 10px 12px;
+      border: 2px solid var(--line);
+      text-align: center;
+      font-weight: 950;
+    }
+
+    .score-box strong {
+      display: block;
+      font-size: 34px;
+      line-height: 1;
+    }
+
+    .exam-body {
+      display: grid;
+      gap: 18px;
+      padding: 20px;
+    }
+
+    .flow-list,
+    .data-block,
+    .subquestion {
+      padding: 18px;
+      border: 2px solid var(--line);
+      background: var(--paper);
+    }
+
+    .flow-list {
+      margin: 0;
+      counter-reset: flow;
+      list-style: none;
+    }
+
+    .flow-list li {
+      counter-increment: flow;
+      font-weight: 700;
+    }
+
+    .flow-list li::before {
+      content: counter(flow, decimal-leading-zero);
+      display: inline-block;
+      min-width: 42px;
+      margin-right: 10px;
+      font-weight: 950;
+    }
+
+    .subquestion h4 {
+      margin: 0 0 10px;
+      font-size: 20px;
+      font-weight: 950;
+    }
+
+    .subquestion p,
+    .subquestion li,
+    .exam-card p {
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.85;
+    }
+
+    .subquestion ul {
+      margin: 10px 0 0;
+      padding-left: 1.4em;
+    }
+
+    .label {
+      display: inline-block;
+      margin: 14px 0 0;
+      padding: 2px 8px;
+      border: 1px solid var(--line);
+      font-size: 12px;
+      font-weight: 950;
+    }
+
+    .footer {
+      padding: 32px 40px;
+      background: var(--ink);
+      color: var(--reverse);
+      font-size: 13px;
+      font-weight: 800;
+      text-align: right;
+    }
+
+    /* --- 新規追加: 受験者情報入力フォームのスタイル --- */
+    .student-info-section {
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 32px;
+      padding: 56px 40px;
+      border-bottom: 2px solid var(--line);
+    }
+
+    .student-info-form {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+      padding: 24px;
+      border: 2px solid var(--line);
+      background: var(--paper);
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .form-group label {
+      font-size: 13px;
+      font-weight: 950;
+      letter-spacing: 0.05em;
+    }
+
+    .form-group input {
+      padding: 12px 16px;
+      border: 2px solid var(--line);
+      font-size: 16px;
+      font-weight: 700;
+      background: var(--paper);
+      color: var(--ink);
+      outline: none;
+    }
+
+    .form-group input:focus {
+      border-color: var(--line);
+      box-shadow: 0 0 0 2px var(--ink);
+    }
+
+    /* --- 新規追加: エディタとコンソールのスタイル --- */
+    .editor-container {
+      margin-top: 20px;
+      border: 2px solid var(--line);
+      background: #fafafa;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .editor-label {
+      padding: 8px 16px;
+      border-bottom: 2px solid var(--line);
+      font-size: 12px;
+      font-weight: 950;
+      background: var(--line);
+      color: var(--reverse);
+      margin: 0;
+    }
+
+    .code-editor {
+      width: 100%;
+      height: 220px;
+      padding: 16px;
+      border: none;
+      border-bottom: 2px solid var(--line);
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      font-size: 14px;
+      line-height: 1.5;
+      resize: vertical;
+      outline: none;
+      box-sizing: border-box;
+    }
+
+    .code-editor:focus {
+      background: #fdfdfd;
+    }
+
+    .editor-actions {
+      padding: 10px 16px;
+      border-bottom: 2px solid var(--line);
+      background: var(--paper);
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .btn {
+      padding: 10px 20px;
+      border: 2px solid var(--line);
+      background: var(--paper);
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 950;
+      cursor: pointer;
+      transition: background 0.1s, color 0.1s;
+    }
+
+    .btn:hover {
+      background: var(--line);
+      color: var(--reverse);
+    }
+
+    /* 模擬コンソール */
+    .console-output {
+      padding: 16px;
+      background: #111111;
+      color: #f1f1f1;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      font-size: 13px;
+      line-height: 1.6;
+      min-height: 80px;
+      white-space: pre-wrap;
+      box-sizing: border-box;
+    }
+
+    .console-placeholder {
+      color: #777777;
+    }
+
+    .console-error {
+      color: #ff6b6b;
+      font-weight: bold;
+    }
+
+    .console-success {
+      color: #51cf66;
+    }
+
+    /* 提出用エリア */
+    .submission-container {
+      margin-top: 32px;
+      padding: 28px;
+      border: 2px solid var(--line);
+      background: var(--paper);
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+
+    .submission-container h3 {
+      margin: 0 0 12px;
+      font-size: 22px;
+      font-weight: 950;
+    }
+
+    .submission-container p {
+      margin: 0 0 20px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .btn-submit {
+      width: 100%;
+      max-width: 480px;
+      padding: 16px;
+      font-size: 18px;
+      background: var(--ink);
+      color: var(--reverse);
+      border: 2px solid var(--line);
+    }
+
+    .btn-submit:hover {
+      background: var(--paper);
+      color: var(--ink);
+    }
+
+    @media (max-width: 900px) {
+      .site-header,
+      .top-nav {
+        display: block;
+      }
+
+      .brand {
+        border-right: 0;
+        border-bottom: 2px solid var(--line);
+      }
+
+      .top-nav {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .top-nav a {
+        min-height: 48px;
+        border-left: 0;
+        border-right: 2px solid var(--line);
+        border-bottom: 2px solid var(--line);
+      }
+
+      .hero,
+      .section,
+      .student-info-section {
+        grid-template-columns: 1fr;
+      }
+
+      .student-info-section {
+        padding: 32px 18px;
+      }
+
+      .student-info-form {
+        grid-template-columns: 1fr;
+      }
+
+      .hero {
+        min-height: 0;
+      }
+
+      .hero-panel {
+        min-height: 220px;
+        border-left: 0;
+        border-top: 2px solid var(--line);
+      }
+
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .exam-head {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .hero-copy,
+      .section {
+        padding: 32px 18px;
+      }
+
+      h1 {
+        font-size: 44px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="ページ先頭へ">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span>KAMIYAMA<br>MARUGOTO<br>KOSEN</span>
+    </a>
+    <nav class="top-nav" aria-label="ページ内ナビゲーション">
+      <a href="#overview">概要</a>
+      <a href="#rules">使い方</a>
+      <a href="#problem">模擬問題</a>
+      <a href="anser.html">解答・解説</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-copy">
+        <p class="eyebrow">C LANGUAGE MOCK EXAM / 01-16</p>
+        <h1 id="page-title">前期期末試験<br>模擬問題</h1>
+        <p class="lead">基礎プログラミング前期期末試験に向けた模擬問題です。授業 <code>01</code>〜<code>16</code>
+          の学習範囲をもとに、成績管理シミュレーターを段階ごとの小問で完成させます。ブラウザ上でコードを作成し、ダウンロード提出することができます。</p>
+      </div>
+      <div class="hero-panel" aria-label="問題数と配点">
+        <span>TOTAL</span>
+        <strong>1</strong>
+        <small>PROGRAM / 100PTS</small>
+      </div>
+    </section>
+
+    <section class="section" id="overview" aria-label="試験概要">
+      <div class="section-heading">
+        <p>OVERVIEW</p>
+        <h2>成績管理の<br>問題</h2>
+      </div>
+      <ul class="stats-grid">
+        <li><span>大問</span><strong>1</strong><small>成績管理シミュレーター</small></li>
+        <li><span>小問</span><strong>5</strong><small>20点 x 5問</small></li>
+        <li><span>範囲</span><strong>01-16</strong><small>配列・文字列・for・if・関数</small></li>
+      </ul>
+    </section>
+
+    <section class="section" id="rules" aria-labelledby="rules-title">
+      <div class="section-heading">
+        <p>RULES</p>
+        <h2 id="rules-title">取り組み方</h2>
+      </div>
+      <ol class="steps">
+        <li>問1から問5まで順番に解く。各問のエディタにコードを記述してください。</li>
+        <li>「簡易チェック」ボタンで、基本的な文法と要件を確認できます。</li>
+        <li>簡易チェックは補助機能です。正しい解答やCコンパイル成功を保証するものではありません。</li>
+        <li>最後の問5で、それまでの処理を統合した完成版を作成します。</li>
+        <li>最後に、画面上部に入力した「出席番号」と「氏名」をもとに、解答ファイルをダウンロードして提出します。</li>
+      </ol>
+    </section>
+
+    <!-- 受験者情報入力エリア -->
+    <section class="student-info-section" id="student-info" aria-label="受験者情報入力">
+      <div class="section-heading">
+        <p>STUDENT INFO</p>
+        <h2>受験者情報の<br>入力</h2>
+      </div>
+      <div class="student-info-form">
+        <div class="form-group">
+          <label for="student-id">出席番号 (必須)</label>
+          <input type="text" id="student-id" placeholder="例: 012" inputmode="numeric" pattern="[0-9]{3}" maxlength="3" required>
+        </div>
+        <div class="form-group">
+          <label for="student-name">氏名 (必須)</label>
+          <input type="text" id="student-name" placeholder="例: 神山 太郎" required>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="problem" aria-labelledby="problem-title">
+      <div class="section-heading">
+        <p>PROBLEM</p>
+        <h2 id="problem-title">模擬問題</h2>
+      </div>
+
+      <article class="exam-card">
+        <div class="exam-head">
+          <div>
+            <div class="problem-meta">
+              <span class="problem-number">問題 1</span>
+              <span class="problem-group">100点</span>
+            </div>
+            <h3>成績管理シミュレーター</h3>
+            <p>4人分の小テストの点数を管理するプログラムを作成してください。学生番号・氏名・点数を表示し、点数の変更、評価の表示、平均点と最高点の計算を行います。</p>
+          </div>
+          <div class="score-box"><strong>100</strong>点</div>
+        </div>
+
+        <div class="exam-body">
+          <ol class="flow-list">
+            <li>4人分の学生番号・氏名・点数を表示します。</li>
+            <li>学生番号を入力し、その学生の点数を変更します。</li>
+            <li>変更した学生の評価を表示します。</li>
+            <li>4人分の平均点と最高点を表示します。</li>
+          </ol>
+
+          <div class="data-block">
+            <p class="panel-label">DATA</p>
+            <pre><code>int id[4] = {101, 102, 103, 104};
+char name[4][20] = {"Aoki", "Ito", "Sato", "Tanaka"};
+int score[4] = {70, 85, 60, 90};</code></pre>
+          </div>
+
+          <!-- 問1 -->
+          <section class="subquestion">
+            <h4>問1：現在の点数を表示する関数（20点）</h4>
+            <p>4人分の学生番号・氏名・現在の点数を表示する関数を定義してください。</p>
+            <pre><code>void show_scores(int id[4], char name[4][20], int score[4])</code></pre>
+            <span class="label">実行結果</span>
+            <pre><code>【現在の点数】
+101 Aoki : 70点
+102 Ito : 85点
+103 Sato : 60点
+104 Tanaka : 90点</code></pre>
+
+            <div class="editor-container">
+              <p class="editor-label">問1 解答エディタ (C言語)</p>
+              <textarea class="code-editor" id="editor-q1" spellcheck="false" placeholder="// 問1の関数定義を記述してください">void show_scores(int id[4], char name[4][20], int score[4])
+{
+    // ここに処理を書いてください
+
+}</textarea>
+              <div class="editor-actions">
+                <button class="btn" onclick="runCode(1)">簡易チェック</button>
+              </div>
+              <div class="console-output" id="console-q1">
+                <span class="console-placeholder">「簡易チェック」を押すと検証されます。</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- 問2 -->
+          <section class="subquestion">
+            <h4>問2：学生番号を入力して点数を変更する処理（20点）</h4>
+            <p>学生番号と新しい点数を入力し、該当する学生の点数を変更する処理を作成してください。</p>
+            <ul>
+              <li><code>scanf</code>で学生番号と新しい点数を入力すること。</li>
+              <li><code>for</code>文で学生番号を探すこと。</li>
+              <li>学生番号が見つかったら、点数を変更すること。</li>
+              <li>学生番号が見つからなかったら、「学生が見つかりません」と表示すること。</li>
+              <li>見つかった学生が何番目の配列かを、変数に保存しておくこと。</li>
+            </ul>
+            <span class="label">実行結果例</span>
+            <pre><code>学生番号=103
+新しい点数=78
+Satoさんの点数を変更しました
+【現在の点数】
+101 Aoki : 70点
+102 Ito : 85点
+103 Sato : 78点
+104 Tanaka : 90点</code></pre>
+
+            <div class="editor-container">
+              <p class="editor-label">問2 解答エディタ (C言語・処理ロジック部分)</p>
+              <textarea class="code-editor" id="editor-q2" spellcheck="false" placeholder="// 問2の処理を記述してください">int found = -1;
+
+printf("学生番号=");
+scanf("%d", &input_id);
+
+printf("新しい点数=");
+scanf("%d", &new_score);
+
+// ここに処理を書いてください
+</textarea>
+              <div class="editor-actions">
+                <button class="btn" onclick="runCode(2)">簡易チェック</button>
+              </div>
+              <div class="console-output" id="console-q2">
+                <span class="console-placeholder">「簡易チェック」を押すと検証されます。</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- 問3 -->
+          <section class="subquestion">
+            <h4>問3：点数から評価を表示する関数（20点）</h4>
+            <p>点数を受け取り、評価を表示する関数を定義してください。</p>
+            <pre><code>void show_grade(int score)</code></pre>
+            <ul>
+              <li>90点以上：S</li>
+              <li>80点以上90点未満：A</li>
+              <li>60点以上80点未満：B</li>
+              <li>60点未満：C</li>
+            </ul>
+
+            <div class="editor-container">
+              <p class="editor-label">問3 解答エディタ (C言語)</p>
+              <textarea class="code-editor" id="editor-q3" spellcheck="false" placeholder="// 問3の関数定義を記述してください">void show_grade(int score)
+{
+    // ここに処理を書いてください
+
+}</textarea>
+              <div class="editor-actions">
+                <button class="btn" onclick="runCode(3)">簡易チェック</button>
+              </div>
+              <div class="console-output" id="console-q3">
+                <span class="console-placeholder">「簡易チェック」を押すと検証されます。</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- 問4 -->
+          <section class="subquestion">
+            <h4>問4：平均点と最高点を表示する関数（20点）</h4>
+            <p>4人分の点数から、平均点と最高点を表示する関数を定義してください。平均点は小数第一位まで表示してください。</p>
+            <pre><code>void show_result(int score[4])</code></pre>
+            <span class="label">実行結果</span>
+            <pre><code>平均点は76.3点です
+最高点は90点です</code></pre>
+
+            <div class="editor-container">
+              <p class="editor-label">問4 解答エディタ (C言語)</p>
+              <textarea class="code-editor" id="editor-q4" spellcheck="false" placeholder="// 問4の関数定義を記述してください">void show_result(int score[4])
+{
+    // ここに処理を書いてください
+
+}</textarea>
+              <div class="editor-actions">
+                <button class="btn" onclick="runCode(4)">簡易チェック</button>
+              </div>
+              <div class="console-output" id="console-q4">
+                <span class="console-placeholder">「簡易チェック」を押すと検証されます。</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- 問5 -->
+          <section class="subquestion">
+            <h4>問5：問1〜問4を統合したプログラム（20点）</h4>
+            <p>問1〜問4までを参考にして、成績管理シミュレーターを作成してください。</p>
+            <span class="label">実行結果例</span>
+            <pre><code>【現在の点数】
+101 Aoki : 70点
+102 Ito : 85点
+103 Sato : 60点
+104 Tanaka : 90点
+
+学生番号=103
+新しい点数=78
+Satoさんの点数を変更しました
+
+【現在の点数】
+101 Aoki : 70点
+102 Ito : 85点
+103 Sato : 78点
+104 Tanaka : 90点
+
+Satoさんの評価はBです
+平均点は80.8点です
+最高点は90点です</code></pre>
+
+            <div class="editor-container">
+              <p class="editor-label">問5 解答エディタ (C言語・統合プログラム全体)</p>
+              <textarea class="code-editor" id="editor-q5" spellcheck="false" style="height: 320px;" placeholder="// 統合されたプログラムを記述してください">#include <stdio.h>
+
+// 問1、問3、問4の関数定義をここに含めてください。
+// 問2の処理を統合したmain関数を記述してください。
+
+int main(void)
+{
+    int id[4] = {101, 102, 103, 104};
+    char name[4][20] = {"Aoki", "Ito", "Sato", "Tanaka"};
+    int score[4] = {70, 85, 60, 90};
+    int input_id;
+    int new_score;
+    int i;
+    int found = -1;
+
+    // 1. 現在の点数を表示
+
+    // 2. 学生番号と新しい点数を入力し、点数を変更
+
+    // 3. 点数を変更した学生の評価を表示
+
+    // 4. 平均点と最高点を表示
+
+    return 0;
+}</textarea>
+              <div class="editor-actions">
+                <button class="btn" onclick="runCode(5)">簡易チェック</button>
+              </div>
+              <div class="console-output" id="console-q5">
+                <span class="console-placeholder">「簡易チェック」を押すと検証されます。</span>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- 提出ダウンロードエリア -->
+        <div class="submission-container">
+          <h3>解答ファイルのダウンロード</h3>
+          <p>ページ上部の「受験者情報（出席番号、氏名）」が入力されていることを確認し、<br>以下のボタンから解答用のC言語ソースコードファイルをダウンロードしてください。</p>
+          <button class="btn btn-submit" onclick="downloadSubmission()">解答ファイルをダウンロードする (.c)</button>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="footer">
+    基礎プログラミング 前期期末試験 模擬問題
+  </footer>
+
+  <script>
+    // --- タブキーによるインデント挿入のサポート ---
+    const editors = document.querySelectorAll('.code-editor');
+    editors.forEach(editor => {
+      editor.addEventListener('keydown', function(e) {
+        if (e.key === 'Tab') {
+          e.preventDefault();
+          const start = this.selectionStart;
+          const end = this.selectionEnd;
+          this.value = this.value.substring(0, start) + "    " + this.value.substring(end);
+          this.selectionStart = this.selectionEnd = start + 4;
+        }
+      });
+    });
+
+    // --- HTMLエスケープ処理 ---
+    function escapeHtml(str) {
+      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    // --- エラー出力用の関数 ---
+    function showConsoleError(element, message) {
+      element.innerHTML = `<span class="console-error">${escapeHtml(message)}</span>`;
+    }
+
+    // --- 成功出力用の関数 ---
+    function showConsoleSuccess(element, message) {
+      element.innerHTML = `<span class="console-success">${escapeHtml(message)}</span>`;
+    }
+
+    // --- コメントを除外して要件チェックするための補助関数 ---
+    function stripComments(code) {
+      return code
+        .replace(/\/\*[\s\S]*?\*\//g, '')
+        .replace(/\/\/.*$/gm, '');
+    }
+
+    function compact(code) {
+      return stripComments(code).replace(/\s+/g, ' ');
+    }
+
+    function hasPattern(code, pattern) {
+      return pattern.test(compact(code));
+    }
+
+    function requirePatterns(consoleEl, code, requirements) {
+      const missing = requirements
+        .filter(item => !hasPattern(code, item.pattern))
+        .map(item => `・${item.label}`);
+
+      if (missing.length > 0) {
+        showConsoleError(consoleEl, `[簡易チェック]\n次の要件が確認できませんでした。\n${missing.join('\n')}`);
+        return false;
+      }
+      return true;
+    }
+
+    // --- 簡易チェッカー（JavaScript） ---
+    function runCode(questionNum) {
+      const code = document.getElementById(`editor-q${questionNum}`).value;
+      const consoleEl = document.getElementById(`console-q${questionNum}`);
+      consoleEl.innerHTML = ''; // クリア
+
+      // 1. 共通の簡易構文チェック
+
+      // 中括弧ペアチェック
+      const openBraces = (code.match(/{/g) || []).length;
+      const closeBraces = (code.match(/}/g) || []).length;
+      if (openBraces !== closeBraces) {
+        showConsoleError(consoleEl, `[簡易チェック]\nエラー: 中括弧 '{' と '}' の数が一致しません。\n（現在: '{' が ${openBraces}個, '}' が ${closeBraces}個）`);
+        return;
+      }
+
+      // 丸括弧ペアチェック
+      const openParens = (code.match(/\(/g) || []).length;
+      const closeParens = (code.match(/\)/g) || []).length;
+      if (openParens !== closeParens) {
+        showConsoleError(consoleEl, `[簡易チェック]\nエラー: 丸括弧 '(' と ')' の数が一致しません。\n（現在: '(' が ${openParens}個, ')' が ${closeParens}個）`);
+        return;
+      }
+
+      // セミコロン漏れの簡易チェック（各行）
+      const lines = code.split('\n');
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i].trim();
+        // 空行、コメント、プリプロセッサ、ブロック開始/終了はスキップ
+        if (line === '' || line.startsWith('//') || line.startsWith('/*') || line.startsWith('*') || line.startsWith('#')) {
+          continue;
+        }
+
+        // 通常の処理行で、制御文の開始行やブロックの開始終了でなく、末尾が適切な記号で終わっていない場合
+        if (line.endsWith('{') || line.endsWith('}') || line.endsWith(';') || line.endsWith(':')) {
+          continue;
+        }
+
+        // 制御文の条件式部分などのスキップ
+        if (line.startsWith('if') || line.startsWith('for') || line.startsWith('while') || line.startsWith('else')) {
+          continue;
+        }
+
+        // 関数の定義ヘッダーと思われる部分의 スキップ
+        if (line.includes('void ') || line.includes('int ') || line.includes('char ')) {
+          if (line.endsWith(')')) continue;
+        }
+
+        showConsoleError(consoleEl, `[簡易チェック]\nエラー (行 ${i + 1}): 行の末尾にセミコロン ';' がありません。\n> ${line}`);
+        return;
+      }
+
+      // 2. 小問ごとの固有要件チェック ＆ 模擬実行結果の出力
+      if (questionNum === 1) {
+        if (!requirePatterns(consoleEl, code, [
+          { label: '`show_scores` 関数の正しい定義', pattern: /void\s+show_scores\s*\(\s*int\s+id\s*\[\s*4\s*\]\s*,\s*char\s+name\s*\[\s*4\s*\]\s*\[\s*20\s*\]\s*,\s*int\s+score\s*\[\s*4\s*\]\s*\)/ },
+          { label: '4人分を処理する `for` 文', pattern: /for\s*\([^;]*;[^;]*(i\s*<\s*4|i\s*<=\s*3)[^;]*;/ },
+          { label: '`printf` による表示', pattern: /printf\s*\(/ },
+          { label: '`id[i]` の表示', pattern: /id\s*\[\s*i\s*\]/ },
+          { label: '`name[i]` の表示', pattern: /name\s*\[\s*i\s*\]/ },
+          { label: '`score[i]` の表示', pattern: /score\s*\[\s*i\s*\]/ }
+        ])) return;
+
+        showConsoleSuccess(consoleEl, `[簡易チェックOK]\n[模擬実行結果]\n-------------------------------------\n【現在の点数】\n101 Aoki : 70点\n102 Ito : 85点\n103 Sato : 60点\n104 Tanaka : 90点\n-------------------------------------`);
+      }
+      else if (questionNum === 2) {
+        if (!requirePatterns(consoleEl, code, [
+          { label: '`input_id` を `scanf` で入力する処理', pattern: /scanf\s*\([^;]*&\s*input_id/ },
+          { label: '`new_score` を `scanf` で入力する処理', pattern: /scanf\s*\([^;]*&\s*new_score/ },
+          { label: '4人分を探す `for` 文', pattern: /for\s*\([^;]*;[^;]*(i\s*<\s*4|i\s*<=\s*3)[^;]*;/ },
+          { label: '`id[i]` と `input_id` を比較する `if` 文', pattern: /if\s*\([^)]*(id\s*\[\s*i\s*\]\s*==\s*input_id|input_id\s*==\s*id\s*\[\s*i\s*\])/ },
+          { label: '見つかった学生の点数を `new_score` に変更する処理', pattern: /score\s*\[\s*i\s*\]\s*=\s*new_score\s*;/ },
+          { label: '見つかった添字を `found` に保存する処理', pattern: /found\s*=\s*i\s*;/ },
+          { label: '見つからなかった場合の判定', pattern: /(found\s*==\s*-1|found\s*<\s*0|found\s*!=\s*-1)/ },
+          { label: '`学生が見つかりません` または変更完了を表示する処理', pattern: /printf\s*\(/ }
+        ])) return;
+
+        showConsoleSuccess(consoleEl, `[簡易チェックOK]\n[模擬実行結果]\n-------------------------------------\n学生番号=103\n新しい点数=78\nSatoさんの点数を変更しました\n【現在の点数】\n101 Aoki : 70点\n102 Ito : 85点\n103 Sato : 78点\n104 Tanaka : 90点\n-------------------------------------`);
+      }
+      else if (questionNum === 3) {
+        if (!requirePatterns(consoleEl, code, [
+          { label: '`show_grade` 関数の正しい定義', pattern: /void\s+show_grade\s*\(\s*int\s+score\s*\)/ },
+          { label: '90点以上を判定する条件', pattern: /score\s*>=\s*90/ },
+          { label: '80点以上を判定する条件', pattern: /score\s*>=\s*80/ },
+          { label: '60点以上を判定する条件', pattern: /score\s*>=\s*60/ },
+          { label: '`else` による60点未満の処理', pattern: /else\s*(\{|printf\s*\()/ },
+          { label: '評価Sを表示する処理', pattern: /printf\s*\([^)]*"[^"]*S[^"]*"/ },
+          { label: '評価Aを表示する処理', pattern: /printf\s*\([^)]*"[^"]*A[^"]*"/ },
+          { label: '評価Bを表示する処理', pattern: /printf\s*\([^)]*"[^"]*B[^"]*"/ },
+          { label: '評価Cを表示する処理', pattern: /printf\s*\([^)]*"[^"]*C[^"]*"/ }
+        ])) return;
+
+        showConsoleSuccess(consoleEl, `[簡易チェックOK]\n[模擬実行結果 (入力値: 85 の場合)]\n-------------------------------------\n評価はAです\n-------------------------------------`);
+      }
+      else if (questionNum === 4) {
+        if (!requirePatterns(consoleEl, code, [
+          { label: '`show_result` 関数の正しい定義', pattern: /void\s+show_result\s*\(\s*int\s+score\s*\[\s*4\s*\]\s*\)/ },
+          { label: '合計用の変数 `sum`', pattern: /sum/ },
+          { label: '最高点用の変数 `max`', pattern: /max/ },
+          { label: '4人分を処理する `for` 文', pattern: /for\s*\([^;]*;[^;]*(i\s*<\s*4|i\s*<=\s*3)[^;]*;/ },
+          { label: '`sum` に `score[i]` を加える処理', pattern: /(sum\s*\+=\s*score\s*\[\s*i\s*\]|sum\s*=\s*sum\s*\+\s*score\s*\[\s*i\s*\])/ },
+          { label: '`score[i]` と `max` を比較する処理', pattern: /if\s*\([^)]*score\s*\[\s*i\s*\]\s*>\s*max/ },
+          { label: '`max` を更新する処理', pattern: /max\s*=\s*score\s*\[\s*i\s*\]\s*;/ },
+          { label: '平均点を小数で表示する処理', pattern: /printf\s*\([^;]*%\.1f[^;]*(\/\s*4\.0|\/\s*\(float\)\s*4|\(float\)\s*sum)/ },
+          { label: '最高点を表示する処理', pattern: /printf\s*\([^;]*max/ }
+        ])) return;
+
+        showConsoleSuccess(consoleEl, `[簡易チェックOK]\n[模擬実行結果]\n-------------------------------------\n平均点は76.3点です\n最高点は90点です\n-------------------------------------`);
+      }
+      else if (questionNum === 5) {
+        if (!requirePatterns(consoleEl, code, [
+          { label: '`main` 関数', pattern: /int\s+main\s*\(\s*void\s*\)|int\s+main\s*\(\s*\)/ },
+          { label: '`id[4]` の初期化', pattern: /int\s+id\s*\[\s*4\s*\]\s*=\s*\{\s*101\s*,\s*102\s*,\s*103\s*,\s*104\s*\}/ },
+          { label: '`name[4][20]` の初期化', pattern: /char\s+name\s*\[\s*4\s*\]\s*\[\s*20\s*\]/ },
+          { label: '`score[4]` の初期化', pattern: /int\s+score\s*\[\s*4\s*\]\s*=\s*\{\s*70\s*,\s*85\s*,\s*60\s*,\s*90\s*\}/ },
+          { label: '`show_scores` の定義または呼び出し', pattern: /show_scores\s*\(/ },
+          { label: '`show_grade` の定義または呼び出し', pattern: /show_grade\s*\(/ },
+          { label: '`show_result` の定義または呼び出し', pattern: /show_result\s*\(/ },
+          { label: '`scanf` による入力', pattern: /scanf\s*\(/ },
+          { label: '学生番号を探す `for` 文', pattern: /for\s*\([^;]*;[^;]*(i\s*<\s*4|i\s*<=\s*3)[^;]*;/ },
+          { label: '`id[i]` と `input_id` の比較', pattern: /(id\s*\[\s*i\s*\]\s*==\s*input_id|input_id\s*==\s*id\s*\[\s*i\s*\])/ },
+          { label: '`score[i] = new_score` による点数変更', pattern: /score\s*\[\s*i\s*\]\s*=\s*new_score\s*;/ },
+          { label: '`found` による見つかった学生の記録', pattern: /found\s*=\s*i\s*;/ },
+          { label: '平均点・最高点を表示する処理', pattern: /show_result\s*\(\s*score\s*\)|平均点|最高点/ }
+        ])) return;
+
+        showConsoleSuccess(consoleEl, `[簡易チェックOK]\n[模擬実行結果]\n-------------------------------------\n【現在の点数】\n101 Aoki : 70点\n102 Ito : 85点\n103 Sato : 60点\n104 Tanaka : 90点\n\n学生番号=103\n新しい点数=78\nSatoさんの点数を変更しました\n\n【現在の点数】\n101 Aoki : 70点\n102 Ito : 85点\n103 Sato : 78点\n104 Tanaka : 90点\n\nSatoさんの評価はBです\n平均点は80.8点です\n最高点は90点です\n-------------------------------------`);
+      }
+    }
+
+    // --- 解答ファイルのダウンロード処理 ---
+    function downloadSubmission() {
+      const studentId = document.getElementById('student-id').value.trim();
+      const studentName = document.getElementById('student-name').value.trim();
+
+      // 受験者情報の検証
+      if (!studentId || !studentName) {
+        alert("提出エラー:\n「出席番号」と「氏名」を入力してからダウンロードしてください。");
+        document.getElementById('student-info').scrollIntoView({ behavior: 'smooth' });
+        document.getElementById('student-id').focus();
+        return;
+      }
+
+      if (!/^[0-9]{3}$/.test(studentId)) {
+        alert("提出エラー:\n出席番号は3桁の数字で入力してください。\n例: 012");
+        document.getElementById('student-info').scrollIntoView({ behavior: 'smooth' });
+        document.getElementById('student-id').focus();
+        return;
+      }
+
+      // 各エディタからソースコードを取得
+      const q1Code = document.getElementById('editor-q1').value;
+      const q2Code = document.getElementById('editor-q2').value;
+      const q3Code = document.getElementById('editor-q3').value;
+      const q4Code = document.getElementById('editor-q4').value;
+      const q5Code = document.getElementById('editor-q5').value;
+
+      // 提出ファイル用のコード結合
+      const submissionSource = `/*
+ * ============================================================================
+ * 基礎プログラミング 前期期末試験 模擬問題 解答ファイル
+ *
+ * 出席番号: ${studentId}
+ * 氏名: ${studentName}
+ * 作成日時: ${new Date().toLocaleString('ja-JP')}
+ * ============================================================================
+ */
+
+#include <stdio.h>
+
+/* ============================================================================
+ * 【問1】現在の点数を表示する関数
+ * ============================================================================
+ */
+${q1Code}
+
+
+/* ============================================================================
+ * 【問2】学生番号を入力して点数を変更する処理 (解説・単体メモ)
+ * ============================================================================
+ */
+/*
+${q2Code}
+*/
+
+
+/* ============================================================================
+ * 【問3】点数から評価を表示する関数
+ * ============================================================================
+ */
+${q3Code}
+
+
+/* ============================================================================
+ * 【問4】平均点と最高点を表示する関数
+ * ============================================================================
+ */
+${q4Code}
+
+
+/* ============================================================================
+ * 【問5】問1〜問4を統合した完成プログラム (メイン関数含む)
+ * ============================================================================
+ */
+${q5Code}
+`;
+
+      // ダウンロード処理
+      const blob = new Blob([submissionSource], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `No${studentId}_${studentName}_mock_exam.c`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+  </script>
+</body>
+
+</html>

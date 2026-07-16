@@ -97,34 +97,12 @@
       line-height: 1.1;
     }
 
-    .brand-mark {
-      position: relative;
-      width: 34px;
-      height: 34px;
-      border: 2px solid var(--line);
-      background: var(--ink);
-      flex: 0 0 auto;
-    }
-
-    .brand-mark::before,
-    .brand-mark::after {
-      content: "";
-      position: absolute;
-      background: var(--reverse);
-    }
-
-    .brand-mark::before {
-      left: 14px;
-      top: 5px;
-      width: 2px;
-      height: 20px;
-    }
-
-    .brand-mark::after {
-      left: 5px;
-      top: 14px;
-      width: 20px;
-      height: 2px;
+    .brand-logo {
+      display: block;
+      width: 150px;
+      height: auto;
+      max-height: 44px;
+      object-fit: contain;
     }
 
     .top-nav {
@@ -678,8 +656,7 @@
 <body>
   <header class="site-header">
     <a class="brand" href="#top" aria-label="ページ先頭へ">
-      <span class="brand-mark" aria-hidden="true"></span>
-      <span>KAMIYAMA<br>MARUGOTO<br>KOSEN</span>
+      <img class="brand-logo" src="../kamiyama_logo_Black.png" alt="KAMIYAMA MARUGOTO KOSEN">
     </a>
     <nav class="top-nav" aria-label="ページ内ナビゲーション">
       <a href="#overview">概要</a>
